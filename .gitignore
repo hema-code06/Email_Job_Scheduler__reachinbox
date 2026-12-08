@@ -25,5 +25,3 @@ coverage/
 Thumbs.db
 .vscode/
 .idea/
-# Server env file for production compose
-/.env

@@ -9,6 +9,7 @@ const schema = z.object({
   JWT_SECRET: z.string().min(16),
   FRONTEND_URL: z.string(),
   NODE_ENV: z.string().default('development'),
+  ADMIN_EMAILS: z.string().optional(),
   COOKIE_SAME_SITE: z.enum(['lax', 'strict', 'none']).default('lax'),
   COOKIE_SECURE: z
     .enum(['true', 'false'])
