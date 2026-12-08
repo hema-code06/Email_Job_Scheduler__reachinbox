@@ -230,19 +230,7 @@ npm run dev
 ```
  
 Open http://localhost:5173. The worker should print `Worker ready, reconciled N pending emails`. The queue dashboard is at http://localhost:4000/admin/queues while you are logged in.
- 
-## 📸 Screenshots
- 
-Add your screenshots to a `screenshots/` folder and reference them here:
- 
-| Page | Screenshot |
-| --- | --- |
-| Login | `![Login](screenshots/login.png)` |
-| Scheduled tab | `![Scheduled](screenshots/scheduled.png)` |
-| Sent tab | `![Sent](screenshots/sent.png)` |
-| Compose | `![Compose](screenshots/compose.png)` |
-| Email detail | `![Detail](screenshots/detail.png)` |
-| Bull Board | `![Bull Board](screenshots/bull-board.png)` |
+
  
 ## 🛡️ Security
  
@@ -274,7 +262,6 @@ Add your screenshots to a `screenshots/` folder and reference them here:
 - [ ] Pagination for the Scheduled and Sent tables
 - [ ] Rich-text editor and attachments
 - [ ] Rolling-window hourly limits and per-sender delay
-- [ ] Automated unit and integration tests
  
 ---
  
