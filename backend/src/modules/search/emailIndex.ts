@@ -15,6 +15,7 @@ const toDoc = (e: Email) => ({
 })
 
 export async function ensureIndex () {
+  if (!elastic) return
   if (await elastic.indices.exists({ index: INDEX })) return
   await elastic.indices.create({
     index: INDEX,
@@ -33,6 +34,7 @@ export async function ensureIndex () {
 }
 
 export async function indexEmails (ids: string[]) {
+  if (!elastic) return
   try {
     const emails = await prisma.email.findMany({ where: { id: { in: ids } } })
     if (!emails.length) return
@@ -48,11 +50,34 @@ export async function indexEmails (ids: string[]) {
 }
 
 export async function reindexAll () {
+  if (!elastic) return
   const all = await prisma.email.findMany({ select: { id: true } })
   await indexEmails(all.map(e => e.id))
 }
 
 export async function searchEmails (userId: string, q: string) {
+  if (!elastic) {
+    return prisma.email.findMany({
+      where: {
+        userId,
+        OR: [
+          { toEmail: { contains: q, mode: 'insensitive' } },
+          { subject: { contains: q, mode: 'insensitive' } },
+          { body: { contains: q, mode: 'insensitive' } }
+        ]
+      },
+      orderBy: { scheduledAt: 'desc' },
+      take: 50,
+      select: {
+        id: true,
+        toEmail: true,
+        subject: true,
+        scheduledAt: true,
+        sentAt: true,
+        status: true
+      }
+    })
+  }
   const result = await elastic.search({
     index: INDEX,
     size: 50,

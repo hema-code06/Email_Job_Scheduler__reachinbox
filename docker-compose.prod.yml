@@ -1,0 +1,70 @@
+# Full production stack on one server: docker compose -f docker-compose.prod.yml up -d --build
+# Needs a .env file in this folder (see deploy/production.env.example)
+# Elasticsearch is optional (needs ~1 GB extra RAM): set ELASTICSEARCH_URL in .env and add --profile search
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: scheduler
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes: [redisdata:/data]
+
+  elasticsearch:
+    profiles: [search]
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.4
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    volumes: [esdata:/usr/share/elasticsearch/data]
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD}@postgres:5432/scheduler
+      REDIS_URL: redis://redis:6379
+      ELASTICSEARCH_URL: ${ELASTICSEARCH_URL:-}
+      NODE_ENV: production
+    command: sh -c "npx prisma migrate deploy && node dist/server.js"
+    depends_on: [postgres, redis]
+
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD}@postgres:5432/scheduler
+      REDIS_URL: redis://redis:6379
+      ELASTICSEARCH_URL: ${ELASTICSEARCH_URL:-}
+      NODE_ENV: production
+    command: node dist/worker.js
+    depends_on: [api]
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: https://${DOMAIN}
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports: ["80:80", "443:443"]
+    volumes: [caddydata:/data]
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  redisdata:
+  esdata:
+  caddydata:

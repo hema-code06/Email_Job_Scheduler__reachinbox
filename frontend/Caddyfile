@@ -1,0 +1,14 @@
+{$DOMAIN:localhost} {
+	encode gzip
+
+	@backend path /api/* /admin/queues* /health
+	handle @backend {
+		reverse_proxy api:4000
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -13,3 +13,11 @@ emailWorker.on('failed', (job, err) =>
 reconcile().then(n =>
   console.log(`Worker ready, reconciled ${n} pending emails`)
 )
+
+const shutdown = async (signal: string) => {
+  console.log(`${signal} received, closing worker`)
+  await emailWorker.close()
+  process.exit(0)
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'))
+process.on('SIGINT', () => shutdown('SIGINT'))
